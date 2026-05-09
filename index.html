@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的股票交易紀錄表</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", Arial, sans-serif; margin: 0; background:#f6f7fb; color:#1f2937; }
+    .wrap { max-width: 1300px; margin: auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 32px; }
+    .sub { color:#6b7280; margin-bottom: 20px; }
+    .cards { display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .card { background:white; border-radius:18px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+    .label { color:#6b7280; font-size:14px; }
+    .num { font-weight:800; font-size:24px; margin-top:6px; }
+    button { border:0; border-radius:14px; padding:12px 16px; cursor:pointer; font-weight:700; background:#111827; color:white; font-size:15px; touch-action:manipulation; }
+    button.secondary { background:#e5e7eb; color:#111827; }
+    .top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:16px; }
+    .tablebox { overflow-x:auto; background:white; border-radius:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+    table { border-collapse:collapse; min-width:1600px; width:100%; }
+    th { background:#eef2f7; color:#475569; text-align:left; padding:12px; white-space:nowrap; }
+    td { border-top:1px solid #e5e7eb; padding:6px; }
+    input, select {
+      width:100%; box-sizing:border-box;
+      border:1px solid #d1d5db; border-radius:10px;
+      padding:9px; font-size:14px;
+      /* 手機修正：避免 iOS 自動縮放 */
+      font-size: max(16px, 14px);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .profit { font-weight:800; white-space:nowrap; padding: 6px 8px; }
+    .plus { color:#059669; }
+    .minus { color:#e11d48; }
+    .note { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; line-height:1.7; }
+    @media(max-width:900px){ .cards{grid-template-columns:1fr 1fr;} .note{grid-template-columns:1fr;} }
+    @media(max-width:560px){
+      .cards{grid-template-columns:1fr;}
+      .top{align-items:flex-start; flex-direction:column;}
+      h1 { font-size: 24px; }
+      button { padding: 14px 20px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>我的股票交易紀錄表</h1>
+        <div class="sub">個人使用版｜自動計算損益、報酬率、勝率與平均報酬</div>
+      </div>
+      <button id="addBtn">＋ 新增一筆</button>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="label">投入成本</div><div class="num" id="totalCost">NT$ 0</div></div>
+      <div class="card"><div class="label">已完成交易</div><div class="num" id="closedCount">0 筆</div></div>
+      <div class="card"><div class="label">總損益（含手續費）</div><div class="num" id="totalProfit">NT$ 0</div></div>
+      <div class="card"><div class="label">勝率 / 平均報酬</div><div class="num" id="winRate">0%</div><div class="label" id="avgReturn">平均 0%</div></div>
+    </div>
+
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th>股票名稱</th><th>買入時間</th><th>買入價格</th><th>買入股數</th>
+            <th>賣出時間</th><th>賣出價格</th><th>賣出股數</th>
+            <th>手續費</th>
+            <th>損益</th><th>報酬率</th><th>營運狀況</th><th>建議買入價格</th>
+            <th>買入理由</th><th>賣出理由</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <div class="card">
+        <b>使用提醒</b><br>
+        這是純網頁版，資料會存在同一台電腦/手機的瀏覽器裡。換裝置或清除瀏覽器資料，紀錄可能會不見。
+      </div>
+      <div class="card">
+        <b>建議記錄方式</b><br>
+        每次至少填股票名稱、買入價、股數、買入理由。賣出後補賣價與賣出理由，才看得出你的交易策略是否有效。
+      </div>
+    </div>
+  </div>
+
+<script>
+const KEY = "akiko_stock_trades_html";
+let rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+if (!rows.length) rows = [{}];
+
+function n(v){ const x = Number(v); return isFinite(x) ? x : 0; }
+function money(v){ return "NT$ " + Math.round(n(v)).toLocaleString("zh-TW"); }
+function pct(v){ return isFinite(v) ? (v*100).toFixed(2)+"%" : "0%"; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(rows)); }
+
+function addRow(){ rows.push({}); save(); render(); }
+function delRow(i){ rows.splice(i,1); if(!rows.length) rows=[{}]; save(); render(); }
+function setVal(i, k, v){ rows[i][k] = v; save(); calc(); }
+
+// 欄位定義：key, type, placeholder
+const FIELDS = [
+  { key:"stock",          type:"text",   ph:"2330 台積電" },
+  { key:"buyDate",        type:"date",   ph:"" },
+  { key:"buyPrice",       type:"number", ph:"買價" },
+  { key:"buyShares",      type:"number", ph:"股數" },
+  { key:"sellDate",       type:"date",   ph:"" },
+  { key:"sellPrice",      type:"number", ph:"賣價" },
+  { key:"sellShares",     type:"number", ph:"股數" },
+  { key:"fee",            type:"number", ph:"手續費" },
+  // profit & roi 是計算欄位，不是 input
+  { key:"status",         type:"text",   ph:"成長 / 穩定 / 衰退" },
+  { key:"targetBuyPrice", type:"text",   ph:"例如 550-580" },
+  { key:"buyReason",      type:"text",   ph:"突破 / 回檔 / 基本面" },
+  { key:"sellReason",     type:"text",   ph:"停利 / 停損 / 跌破支撐" },
+];
+
+function makeInput(i, field){
+  const inp = document.createElement("input");
+  inp.type = field.type;
+  inp.placeholder = field.ph;
+  inp.value = rows[i][field.key] || "";
+  inp.dataset.row = i;
+  inp.dataset.key = field.key;
+  // 手機相容：同時監聽 input 與 change 事件
+  inp.addEventListener("input", handleInput);
+  inp.addEventListener("change", handleInput);
+  return inp;
+}
+
+function handleInput(e){
+  const i = parseInt(e.target.dataset.row);
+  const k = e.target.dataset.key;
+  setVal(i, k, e.target.value);
+}
+
+function render(){
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+
+    // 一般輸入欄位
+    FIELDS.forEach(field => {
+      const td = document.createElement("td");
+      td.appendChild(makeInput(i, field));
+      tr.appendChild(td);
+    });
+
+    // 損益（計算用）
+    const tdProfit = document.createElement("td");
+    tdProfit.className = "profit";
+    tdProfit.id = "profit-" + i;
+    tdProfit.textContent = "NT$ 0";
+    // 插入在 fee 欄位後（index 7 = fee，profit 在 index 8）
+    // 已在 FIELDS 之後才插入，需要放在正確位置
+    // 我們在 sellShares（index 6）和 fee（index 7）之後插入
+    // 實際做法：在 fee td 後面插入 profit、roi，再繼續後面欄位
+    // 重新用索引控制順序
+
+    const tdRoi = document.createElement("td");
+    tdRoi.className = "profit";
+    tdRoi.id = "roi-" + i;
+    tdRoi.textContent = "0%";
+
+    // 刪除按鈕
+    const tdDel = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.className = "secondary";
+    btn.textContent = "刪除";
+    btn.dataset.row = i;
+    btn.addEventListener("click", function(){ delRow(parseInt(this.dataset.row)); });
+    tdDel.appendChild(btn);
+
+    tr.appendChild(tdDel);
+    tbody.appendChild(tr);
+  });
+
+  // 因為 profit/roi 要插入在特定位置，重寫 render 使用正確順序
+  renderOrdered(tbody);
+  calc();
+}
+
+function renderOrdered(tbody){
+  tbody.innerHTML = "";
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+
+    const colOrder = [
+      "stock","buyDate","buyPrice","buyShares",
+      "sellDate","sellPrice","sellShares",
+      "fee",
+      "__profit__","__roi__",
+      "status","targetBuyPrice","buyReason","sellReason",
+      "__del__"
+    ];
+
+    colOrder.forEach(col => {
+      const td = document.createElement("td");
+      if(col === "__profit__"){
+        td.className = "profit";
+        td.id = "profit-" + i;
+        td.textContent = "NT$ 0";
+      } else if(col === "__roi__"){
+        td.className = "profit";
+        td.id = "roi-" + i;
+        td.textContent = "0%";
+      } else if(col === "__del__"){
+        const btn = document.createElement("button");
+        btn.className = "secondary";
+        btn.textContent = "刪除";
+        btn.dataset.row = i;
+        btn.addEventListener("click", function(){ delRow(parseInt(this.dataset.row)); });
+        td.appendChild(btn);
+      } else {
+        const field = FIELDS.find(f => f.key === col);
+        if(field) td.appendChild(makeInput(i, field));
+      }
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function calc(){
+  let totalCost=0, totalProfit=0, closed=0, wins=0, returnSum=0;
+  rows.forEach((r, i) => {
+    const buy = n(r.buyPrice), buyShares = n(r.buyShares);
+    const sell = n(r.sellPrice), sellShares = n(r.sellShares);
+    const fee = n(r.fee);
+    totalCost += buy * buyShares;
+    const shares = sellShares || buyShares;
+    const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
+    const roi = (buy && sell && shares) ? ((sell - buy) * shares - fee) / (buy * shares) : 0;
+
+    const pEl = document.getElementById("profit-" + i);
+    const rEl = document.getElementById("roi-" + i);
+    if(pEl){ pEl.textContent = money(profit); pEl.className = "profit " + (profit >= 0 ? "plus" : "minus"); }
+    if(rEl){ rEl.textContent = pct(roi); rEl.className = "profit " + (roi >= 0 ? "plus" : "minus"); }
+
+    if(sell && buy && shares){ closed++; totalProfit += profit; returnSum += roi; if(profit > 0) wins++; }
+  });
+
+  document.getElementById("totalCost").textContent = money(totalCost);
+  document.getElementById("closedCount").textContent = closed + " 筆";
+  const tp = document.getElementById("totalProfit");
+  tp.textContent = money(totalProfit);
+  tp.className = "num " + (totalProfit >= 0 ? "plus" : "minus");
+  document.getElementById("winRate").textContent = closed ? pct(wins/closed) : "0%";
+  document.getElementById("avgReturn").textContent = "平均 " + (closed ? pct(returnSum/closed) : "0%");
+}
+
+document.getElementById("addBtn").addEventListener("click", addRow);
+
+renderOrdered(document.getElementById("tbody"));
+calc();
+</script>
+</body>
+</html>
