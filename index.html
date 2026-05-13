@@ -23,7 +23,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .wrap { max-width: 1300px; margin: auto; padding: 16px; }
+    .wrap { max-width: 1300px; margin: auto; padding: 16px; box-sizing: border-box; }
     
     .top { 
       display: flex; 
@@ -47,6 +47,7 @@
       border-radius: 16px; 
       padding: 16px; 
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+      box-sizing: border-box;
     }
     .label { color: var(--sub-text); font-size: 13px; }
     .num { font-weight: 800; font-size: 20px; margin-top: 4px; letter-spacing: -0.5px; }
@@ -59,7 +60,6 @@
       min-height: 44px;
     }
     button.secondary { background: #f3f4f6; color: var(--text); border: 1px solid #e5e7eb; }
-    button:active { opacity: 0.7; }
 
     .tablebox { 
       overflow-x: auto; 
@@ -75,39 +75,38 @@
       width: 100%; box-sizing: border-box;
       border: 1px solid #e5e7eb; border-radius: 8px;
       padding: 10px; font-size: 16px;
-      transition: border-color 0.2s;
     }
-    input:focus { outline: none; border-color: #3b82f6; background: #f0f7ff; }
 
     .profit { font-weight: 800; white-space: nowrap; }
     .plus { color: var(--success); }
     .minus { color: var(--danger); }
 
-    .note-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-
+    /* 手機版修正對齊與寬度 */
     @media (max-width: 768px) {
-      .top { flex-direction: column; align-items: flex-start; }
+      .wrap { padding: 12px; } /* 縮小外距讓卡片能更寬一點點 */
+      .top { flex-direction: column; align-items: flex-start; margin-bottom: 15px; }
       #addBtn { width: 100%; }
-      .note-grid { grid-template-columns: 1fr; }
       
+      /* 關鍵修正：移除 tablebox 背景，讓內部的 tr 卡片直接與上方對齊 */
       .tablebox { background: transparent; box-shadow: none; overflow: visible; }
-      table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
       thead { display: none; }
       
       tr {
         background: white;
-        margin-bottom: 20px;
-        border-radius: 20px;
+        margin-bottom: 16px; /* 卡片間距 */
+        border-radius: 16px; /* 與上方卡片圓角一致 */
         padding: 16px;
-        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-        border: 1px solid #edf2f7;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); /* 與上方卡片陰影一致 */
+        border: none;
+        width: 100%;
       }
       
       td {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 8px 0;
+        padding: 10px 0;
         border-bottom: 1px dashed #f0f0f0;
       }
       td:last-child { border: none; margin-top: 10px; }
@@ -117,12 +116,9 @@
         font-weight: 700;
         color: var(--sub-text);
         font-size: 13px;
-        flex-shrink: 0;
-        margin-right: 15px;
       }
       
-      input { width: 65%; text-align: right; border: none; padding: 5px; }
-      input:focus { background: transparent; }
+      input { width: 60%; text-align: right; border: none; padding: 5px; background: transparent; }
     }
   </style>
 </head>
@@ -151,21 +147,14 @@
       <table>
         <thead>
           <tr>
-            <th>股票名稱</th><th>買入時間</th><th>買入價格</th><th>買入股數</th>
-            <th>賣出時間</th><th>賣出價格</th><th>賣出股數</th>
+            <th>股票名稱</th><th>買入日期</th><th>買入價格</th><th>買入股數</th>
+            <th>賣出日期</th><th>賣出價格</th><th>賣出股數</th>
             <th>手續費</th><th>損益</th><th>報酬率</th><th>營運狀況</th>
             <th>建議買價</th><th>買入理由</th><th>賣出理由</th><th>管理</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
-    </div>
-
-    <div class="note-grid">
-      <div class="card">
-        <b style="color:var(--primary)">💡 存檔提醒</b><br>
-        <span style="font-size:14px; color:var(--sub-text)">資料存於此瀏覽器中。建議定期點擊「瀏覽器分享」匯出備份，以免清除快取後資料遺失。</span>
-      </div>
     </div>
   </div>
 
@@ -177,12 +166,12 @@ if (rows.length === 0) rows = [{}];
 const FIELDS = [
   { key:"stock",          type:"text",   label:"股票名稱", ph:"例如: 2330 台積電" },
   { key:"buyDate",        type:"date",   label:"買入日期", ph:"" },
-  { key:"buyPrice",       type:"number", label:"買入價格", ph:"0", mode:"decimal" },
-  { key:"buyShares",      type:"number", label:"買入股數", ph:"0", mode:"numeric" },
+  { key:"buyPrice",       type:"number", label:"買入價格", ph:"0" },
+  { key:"buyShares",      type:"number", label:"買入股數", ph:"0" },
   { key:"sellDate",       type:"date",   label:"賣出日期", ph:"" },
-  { key:"sellPrice",      type:"number", label:"賣出價格", ph:"0", mode:"decimal" },
-  { key:"sellShares",     type:"number", label:"賣出股數", ph:"0", mode:"numeric" },
-  { key:"fee",            type:"number", label:"手續費",   ph:"0", mode:"numeric" },
+  { key:"sellPrice",      type:"number", label:"賣出價格", ph:"0" },
+  { key:"sellShares",     type:"number", label:"賣出股數", ph:"0" },
+  { key:"fee",            type:"number", label:"手續費",   ph:"0" },
   { key:"status",         type:"text",   label:"營運狀況", ph:"成長/穩定" },
   { key:"targetBuyPrice", type:"text",   label:"建議買價", ph:"550-580" },
   { key:"buyReason",      type:"text",   label:"買入理由", ph:"突破/基本面" },
@@ -196,7 +185,6 @@ function save(){ localStorage.setItem(KEY, JSON.stringify(rows)); }
 
 function render(){
   const tbody = document.getElementById("tbody");
-  if (!tbody) return;
   tbody.innerHTML = "";
 
   rows.forEach((r, i) => {
@@ -209,25 +197,22 @@ function render(){
       }
 
       const td = document.createElement("td");
-      td.dataset.label = field.label;
+      td.setAttribute('data-label', field.label);
       const inp = document.createElement("input");
       inp.type = field.type;
       inp.placeholder = field.ph;
-      if(field.mode) inp.inputMode = field.mode;
       inp.value = r[field.key] || "";
-      
       inp.oninput = (e) => {
         rows[i][field.key] = e.target.value;
         save();
         calc();
       };
-      
       td.appendChild(inp);
       tr.appendChild(td);
     });
 
     const tdDel = document.createElement("td");
-    tdDel.dataset.label = "管理";
+    tdDel.setAttribute('data-label', "管理");
     const btn = document.createElement("button");
     btn.className = "secondary";
     btn.style.width = "100%";
@@ -250,7 +235,7 @@ function render(){
 
 function createStaticTd(i, type, label, defaultVal){
   const td = document.createElement("td");
-  td.dataset.label = label;
+  td.setAttribute('data-label', label);
   const span = document.createElement("span");
   span.id = `${type}-${i}`;
   span.className = "profit";
@@ -265,7 +250,6 @@ function calc(){
     const buy = n(r.buyPrice), buyShares = n(r.buyShares);
     const sell = n(r.sellPrice), sellShares = n(r.sellShares);
     const fee = n(r.fee);
-    
     totalCost += buy * buyShares;
     const shares = sellShares || buyShares;
     const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
@@ -273,14 +257,8 @@ function calc(){
 
     const pEl = document.getElementById(`profit-${i}`);
     const rEl = document.getElementById(`roi-${i}`);
-    if(pEl){ 
-      pEl.textContent = money(profit); 
-      pEl.className = "profit " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : "")); 
-    }
-    if(rEl){ 
-      rEl.textContent = pct(roi); 
-      rEl.className = "profit " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : "")); 
-    }
+    if(pEl){ pEl.textContent = money(profit); pEl.className = "profit " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : "")); }
+    if(rEl){ rEl.textContent = pct(roi); rEl.className = "profit " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : "")); }
 
     if(sell && buy && shares){
       closed++; totalProfit += profit; returnSum += roi;
@@ -298,14 +276,11 @@ function calc(){
 }
 
 window.onload = () => {
-  const addBtn = document.getElementById("addBtn");
-  if (addBtn) {
-    addBtn.onclick = () => {
-      rows.unshift({});
-      save();
-      render();
-    };
-  }
+  document.getElementById("addBtn").onclick = () => {
+    rows.unshift({});
+    save();
+    render();
+  };
   render();
 };
 </script>
