@@ -2,43 +2,127 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的股票交易紀錄表</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>我的股票交易紀錄表 - 行動優化版</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", Arial, sans-serif; margin: 0; background:#f6f7fb; color:#1f2937; }
-    .wrap { max-width: 1300px; margin: auto; padding: 24px; }
-    h1 { margin: 0 0 6px; font-size: 32px; }
-    .sub { color:#6b7280; margin-bottom: 20px; }
-    .cards { display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-bottom:18px; }
-    .card { background:white; border-radius:18px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
-    .label { color:#6b7280; font-size:14px; }
-    .num { font-weight:800; font-size:24px; margin-top:6px; }
-    button { border:0; border-radius:14px; padding:12px 16px; cursor:pointer; font-weight:700; background:#111827; color:white; font-size:15px; touch-action:manipulation; }
-    button.secondary { background:#e5e7eb; color:#111827; }
-    .top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:16px; }
-    .tablebox { overflow-x:auto; background:white; border-radius:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
-    table { border-collapse:collapse; min-width:1600px; width:100%; }
-    th { background:#eef2f7; color:#475569; text-align:left; padding:12px; white-space:nowrap; }
-    td { border-top:1px solid #e5e7eb; padding:6px; }
-    input, select {
-      width:100%; box-sizing:border-box;
-      border:1px solid #d1d5db; border-radius:10px;
-      padding:9px; font-size:14px;
-      /* 手機修正：避免 iOS 自動縮放 */
-      font-size: max(16px, 14px);
-      -webkit-appearance: none;
-      appearance: none;
+    :root {
+      --primary: #111827;
+      --bg: #f6f7fb;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --sub-text: #6b7280;
+      --success: #059669;
+      --danger: #e11d48;
     }
-    .profit { font-weight:800; white-space:nowrap; padding: 6px 8px; }
-    .plus { color:#059669; }
-    .minus { color:#e11d48; }
-    .note { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; line-height:1.7; }
-    @media(max-width:900px){ .cards{grid-template-columns:1fr 1fr;} .note{grid-template-columns:1fr;} }
-    @media(max-width:560px){
-      .cards{grid-template-columns:1fr;}
-      .top{align-items:flex-start; flex-direction:column;}
-      h1 { font-size: 24px; }
-      button { padding: 14px 20px; font-size: 16px; }
+
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif; 
+      margin: 0; 
+      background: var(--bg); 
+      color: var(--text); 
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap { max-width: 1300px; margin: auto; padding: 16px; }
+    
+    .top { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 20px; 
+      gap: 12px;
+    }
+    
+    h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); }
+    .sub { color: var(--sub-text); font-size: 14px; margin-top: 4px; }
+
+    .cards { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+      gap: 12px; 
+      margin-bottom: 20px; 
+    }
+    .card { 
+      background: var(--card-bg); 
+      border-radius: 16px; 
+      padding: 16px; 
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+    }
+    .label { color: var(--sub-text); font-size: 13px; }
+    .num { font-weight: 800; font-size: 20px; margin-top: 4px; letter-spacing: -0.5px; }
+
+    button { 
+      border: 0; border-radius: 12px; padding: 12px 20px; 
+      cursor: pointer; font-weight: 700; 
+      background: var(--primary); color: white; 
+      transition: opacity 0.2s;
+      min-height: 44px;
+    }
+    button.secondary { background: #f3f4f6; color: var(--text); border: 1px solid #e5e7eb; }
+    button:active { opacity: 0.7; }
+
+    .tablebox { 
+      overflow-x: auto; 
+      background: var(--card-bg); 
+      border-radius: 16px; 
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+    }
+    table { border-collapse: collapse; width: 100%; min-width: 1400px; }
+    th { background: #f9fafb; color: var(--sub-text); text-align: left; padding: 14px; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
+    td { border-bottom: 1px solid #f3f4f6; padding: 8px 12px; }
+
+    input {
+      width: 100%; box-sizing: border-box;
+      border: 1px solid #e5e7eb; border-radius: 8px;
+      padding: 10px; font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    input:focus { outline: none; border-color: #3b82f6; background: #f0f7ff; }
+
+    .profit { font-weight: 800; white-space: nowrap; }
+    .plus { color: var(--success); }
+    .minus { color: var(--danger); }
+
+    .note-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+
+    @media (max-width: 768px) {
+      .top { flex-direction: column; align-items: flex-start; }
+      #addBtn { width: 100%; }
+      .note-grid { grid-template-columns: 1fr; }
+      
+      .tablebox { background: transparent; box-shadow: none; overflow: visible; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; }
+      thead { display: none; }
+      
+      tr {
+        background: white;
+        margin-bottom: 20px;
+        border-radius: 20px;
+        padding: 16px;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        border: 1px solid #edf2f7;
+      }
+      
+      td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed #f0f0f0;
+      }
+      td:last-child { border: none; margin-top: 10px; }
+      
+      td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--sub-text);
+        font-size: 13px;
+        flex-shrink: 0;
+        margin-right: 15px;
+      }
+      
+      input { width: 65%; text-align: right; border: none; padding: 5px; }
+      input:focus { background: transparent; }
     }
   </style>
 </head>
@@ -46,17 +130,21 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>我的股票交易紀錄表</h1>
-        <div class="sub">個人使用版｜自動計算損益、報酬率、勝率與平均報酬</div>
+        <h1>股票交易紀錄</h1>
+        <div class="sub">自動損益計算｜手機/電腦同步適用</div>
       </div>
-      <button id="addBtn">＋ 新增一筆</button>
+      <button id="addBtn">＋ 新增一筆交易</button>
     </div>
 
     <div class="cards">
       <div class="card"><div class="label">投入成本</div><div class="num" id="totalCost">NT$ 0</div></div>
-      <div class="card"><div class="label">已完成交易</div><div class="num" id="closedCount">0 筆</div></div>
-      <div class="card"><div class="label">總損益（含手續費）</div><div class="num" id="totalProfit">NT$ 0</div></div>
-      <div class="card"><div class="label">勝率 / 平均報酬</div><div class="num" id="winRate">0%</div><div class="label" id="avgReturn">平均 0%</div></div>
+      <div class="card"><div class="label">已結清</div><div class="num" id="closedCount">0 筆</div></div>
+      <div class="card"><div class="label">總損益</div><div class="num" id="totalProfit">NT$ 0</div></div>
+      <div class="card">
+        <div class="label">勝率 / 平均報酬</div>
+        <div class="num" id="winRate">0%</div>
+        <div style="font-size:12px; margin-top:4px;" id="avgReturn" class="plus">平均 0%</div>
+      </div>
     </div>
 
     <div class="tablebox">
@@ -65,23 +153,18 @@
           <tr>
             <th>股票名稱</th><th>買入時間</th><th>買入價格</th><th>買入股數</th>
             <th>賣出時間</th><th>賣出價格</th><th>賣出股數</th>
-            <th>手續費</th>
-            <th>損益</th><th>報酬率</th><th>營運狀況</th><th>建議買入價格</th>
-            <th>買入理由</th><th>賣出理由</th><th>操作</th>
+            <th>手續費</th><th>損益</th><th>報酬率</th><th>營運狀況</th>
+            <th>建議買價</th><th>買入理由</th><th>賣出理由</th><th>管理</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
 
-    <div class="note">
+    <div class="note-grid">
       <div class="card">
-        <b>使用提醒</b><br>
-        這是純網頁版，資料會存在同一台電腦/手機的瀏覽器裡。換裝置或清除瀏覽器資料，紀錄可能會不見。
-      </div>
-      <div class="card">
-        <b>建議記錄方式</b><br>
-        每次至少填股票名稱、買入價、股數、買入理由。賣出後補賣價與賣出理由，才看得出你的交易策略是否有效。
+        <b style="color:var(--primary)">💡 存檔提醒</b><br>
+        <span style="font-size:14px; color:var(--sub-text)">資料存於此瀏覽器中。建議定期點擊「瀏覽器分享」匯出備份，以免清除快取後資料遺失。</span>
       </div>
     </div>
   </div>
@@ -89,141 +172,91 @@
 <script>
 const KEY = "akiko_stock_trades_html";
 let rows = JSON.parse(localStorage.getItem(KEY) || "[]");
-if (!rows.length) rows = [{}];
+if (rows.length === 0) rows = [{}];
+
+const FIELDS = [
+  { key:"stock",          type:"text",   label:"股票名稱", ph:"例如: 2330 台積電" },
+  { key:"buyDate",        type:"date",   label:"買入日期", ph:"" },
+  { key:"buyPrice",       type:"number", label:"買入價格", ph:"0", mode:"decimal" },
+  { key:"buyShares",      type:"number", label:"買入股數", ph:"0", mode:"numeric" },
+  { key:"sellDate",       type:"date",   label:"賣出日期", ph:"" },
+  { key:"sellPrice",      type:"number", label:"賣出價格", ph:"0", mode:"decimal" },
+  { key:"sellShares",     type:"number", label:"賣出股數", ph:"0", mode:"numeric" },
+  { key:"fee",            type:"number", label:"手續費",   ph:"0", mode:"numeric" },
+  { key:"status",         type:"text",   label:"營運狀況", ph:"成長/穩定" },
+  { key:"targetBuyPrice", type:"text",   label:"建議買價", ph:"550-580" },
+  { key:"buyReason",      type:"text",   label:"買入理由", ph:"突破/基本面" },
+  { key:"sellReason",     type:"text",   label:"賣出理由", ph:"停利/停損" },
+];
 
 function n(v){ const x = Number(v); return isFinite(x) ? x : 0; }
 function money(v){ return "NT$ " + Math.round(n(v)).toLocaleString("zh-TW"); }
 function pct(v){ return isFinite(v) ? (v*100).toFixed(2)+"%" : "0%"; }
 function save(){ localStorage.setItem(KEY, JSON.stringify(rows)); }
 
-function addRow(){ rows.push({}); save(); render(); }
-function delRow(i){ rows.splice(i,1); if(!rows.length) rows=[{}]; save(); render(); }
-function setVal(i, k, v){ rows[i][k] = v; save(); calc(); }
-
-// 欄位定義：key, type, placeholder
-const FIELDS = [
-  { key:"stock",          type:"text",   ph:"2330 台積電" },
-  { key:"buyDate",        type:"date",   ph:"" },
-  { key:"buyPrice",       type:"number", ph:"買價" },
-  { key:"buyShares",      type:"number", ph:"股數" },
-  { key:"sellDate",       type:"date",   ph:"" },
-  { key:"sellPrice",      type:"number", ph:"賣價" },
-  { key:"sellShares",     type:"number", ph:"股數" },
-  { key:"fee",            type:"number", ph:"手續費" },
-  // profit & roi 是計算欄位，不是 input
-  { key:"status",         type:"text",   ph:"成長 / 穩定 / 衰退" },
-  { key:"targetBuyPrice", type:"text",   ph:"例如 550-580" },
-  { key:"buyReason",      type:"text",   ph:"突破 / 回檔 / 基本面" },
-  { key:"sellReason",     type:"text",   ph:"停利 / 停損 / 跌破支撐" },
-];
-
-function makeInput(i, field){
-  const inp = document.createElement("input");
-  inp.type = field.type;
-  inp.placeholder = field.ph;
-  inp.value = rows[i][field.key] || "";
-  inp.dataset.row = i;
-  inp.dataset.key = field.key;
-  // 手機相容：同時監聽 input 與 change 事件
-  inp.addEventListener("input", handleInput);
-  inp.addEventListener("change", handleInput);
-  return inp;
-}
-
-function handleInput(e){
-  const i = parseInt(e.target.dataset.row);
-  const k = e.target.dataset.key;
-  setVal(i, k, e.target.value);
-}
-
 function render(){
   const tbody = document.getElementById("tbody");
+  if (!tbody) return;
   tbody.innerHTML = "";
 
   rows.forEach((r, i) => {
     const tr = document.createElement("tr");
 
-    // 一般輸入欄位
-    FIELDS.forEach(field => {
+    FIELDS.forEach((field, fIdx) => {
+      if(fIdx === 8) {
+        tr.appendChild(createStaticTd(i, "profit", "損益", "NT$ 0"));
+        tr.appendChild(createStaticTd(i, "roi", "報酬率", "0%"));
+      }
+
       const td = document.createElement("td");
-      td.appendChild(makeInput(i, field));
+      td.dataset.label = field.label;
+      const inp = document.createElement("input");
+      inp.type = field.type;
+      inp.placeholder = field.ph;
+      if(field.mode) inp.inputMode = field.mode;
+      inp.value = r[field.key] || "";
+      
+      inp.oninput = (e) => {
+        rows[i][field.key] = e.target.value;
+        save();
+        calc();
+      };
+      
+      td.appendChild(inp);
       tr.appendChild(td);
     });
 
-    // 損益（計算用）
-    const tdProfit = document.createElement("td");
-    tdProfit.className = "profit";
-    tdProfit.id = "profit-" + i;
-    tdProfit.textContent = "NT$ 0";
-    // 插入在 fee 欄位後（index 7 = fee，profit 在 index 8）
-    // 已在 FIELDS 之後才插入，需要放在正確位置
-    // 我們在 sellShares（index 6）和 fee（index 7）之後插入
-    // 實際做法：在 fee td 後面插入 profit、roi，再繼續後面欄位
-    // 重新用索引控制順序
-
-    const tdRoi = document.createElement("td");
-    tdRoi.className = "profit";
-    tdRoi.id = "roi-" + i;
-    tdRoi.textContent = "0%";
-
-    // 刪除按鈕
     const tdDel = document.createElement("td");
+    tdDel.dataset.label = "管理";
     const btn = document.createElement("button");
     btn.className = "secondary";
-    btn.textContent = "刪除";
-    btn.dataset.row = i;
-    btn.addEventListener("click", function(){ delRow(parseInt(this.dataset.row)); });
+    btn.style.width = "100%";
+    btn.textContent = "刪除此筆";
+    btn.onclick = () => {
+      if(confirm("確定要刪除這筆紀錄嗎？")){
+        rows.splice(i, 1);
+        if(rows.length === 0) rows = [{}];
+        save();
+        render();
+      }
+    };
     tdDel.appendChild(btn);
-
     tr.appendChild(tdDel);
+
     tbody.appendChild(tr);
   });
-
-  // 因為 profit/roi 要插入在特定位置，重寫 render 使用正確順序
-  renderOrdered(tbody);
   calc();
 }
 
-function renderOrdered(tbody){
-  tbody.innerHTML = "";
-  rows.forEach((r, i) => {
-    const tr = document.createElement("tr");
-
-    const colOrder = [
-      "stock","buyDate","buyPrice","buyShares",
-      "sellDate","sellPrice","sellShares",
-      "fee",
-      "__profit__","__roi__",
-      "status","targetBuyPrice","buyReason","sellReason",
-      "__del__"
-    ];
-
-    colOrder.forEach(col => {
-      const td = document.createElement("td");
-      if(col === "__profit__"){
-        td.className = "profit";
-        td.id = "profit-" + i;
-        td.textContent = "NT$ 0";
-      } else if(col === "__roi__"){
-        td.className = "profit";
-        td.id = "roi-" + i;
-        td.textContent = "0%";
-      } else if(col === "__del__"){
-        const btn = document.createElement("button");
-        btn.className = "secondary";
-        btn.textContent = "刪除";
-        btn.dataset.row = i;
-        btn.addEventListener("click", function(){ delRow(parseInt(this.dataset.row)); });
-        td.appendChild(btn);
-      } else {
-        const field = FIELDS.find(f => f.key === col);
-        if(field) td.appendChild(makeInput(i, field));
-      }
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-  });
+function createStaticTd(i, type, label, defaultVal){
+  const td = document.createElement("td");
+  td.dataset.label = label;
+  const span = document.createElement("span");
+  span.id = `${type}-${i}`;
+  span.className = "profit";
+  span.textContent = defaultVal;
+  td.appendChild(span);
+  return td;
 }
 
 function calc(){
@@ -232,32 +265,49 @@ function calc(){
     const buy = n(r.buyPrice), buyShares = n(r.buyShares);
     const sell = n(r.sellPrice), sellShares = n(r.sellShares);
     const fee = n(r.fee);
+    
     totalCost += buy * buyShares;
     const shares = sellShares || buyShares;
     const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
-    const roi = (buy && sell && shares) ? ((sell - buy) * shares - fee) / (buy * shares) : 0;
+    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares)) : 0;
 
-    const pEl = document.getElementById("profit-" + i);
-    const rEl = document.getElementById("roi-" + i);
-    if(pEl){ pEl.textContent = money(profit); pEl.className = "profit " + (profit >= 0 ? "plus" : "minus"); }
-    if(rEl){ rEl.textContent = pct(roi); rEl.className = "profit " + (roi >= 0 ? "plus" : "minus"); }
+    const pEl = document.getElementById(`profit-${i}`);
+    const rEl = document.getElementById(`roi-${i}`);
+    if(pEl){ 
+      pEl.textContent = money(profit); 
+      pEl.className = "profit " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : "")); 
+    }
+    if(rEl){ 
+      rEl.textContent = pct(roi); 
+      rEl.className = "profit " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : "")); 
+    }
 
-    if(sell && buy && shares){ closed++; totalProfit += profit; returnSum += roi; if(profit > 0) wins++; }
+    if(sell && buy && shares){
+      closed++; totalProfit += profit; returnSum += roi;
+      if(profit > 0) wins++;
+    }
   });
 
   document.getElementById("totalCost").textContent = money(totalCost);
   document.getElementById("closedCount").textContent = closed + " 筆";
   const tp = document.getElementById("totalProfit");
   tp.textContent = money(totalProfit);
-  tp.className = "num " + (totalProfit >= 0 ? "plus" : "minus");
+  tp.className = "num " + (totalProfit >= 0 ? "plus" : (totalProfit < 0 ? "minus" : ""));
   document.getElementById("winRate").textContent = closed ? pct(wins/closed) : "0%";
   document.getElementById("avgReturn").textContent = "平均 " + (closed ? pct(returnSum/closed) : "0%");
 }
 
-document.getElementById("addBtn").addEventListener("click", addRow);
-
-renderOrdered(document.getElementById("tbody"));
-calc();
+window.onload = () => {
+  const addBtn = document.getElementById("addBtn");
+  if (addBtn) {
+    addBtn.onclick = () => {
+      rows.unshift({});
+      save();
+      render();
+    };
+  }
+  render();
+};
 </script>
 </body>
 </html>
