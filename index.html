@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>我的股票交易紀錄表 - 行動優化版</title>
+  <title>我的股票交易紀錄表 - 摺疊優化版</title>
   <style>
     :root {
       --primary: #111827;
@@ -13,6 +13,7 @@
       --sub-text: #6b7280;
       --success: #059669;
       --danger: #e11d48;
+      --accent: #3b82f6;
     }
 
     body { 
@@ -60,6 +61,7 @@
       min-height: 44px;
     }
     button.secondary { background: #f3f4f6; color: var(--text); border: 1px solid #e5e7eb; }
+    button.edit-btn { background: var(--accent); margin-top: 10px; width: 100%; }
 
     .tablebox { 
       overflow-x: auto; 
@@ -81,36 +83,56 @@
     .plus { color: var(--success); }
     .minus { color: var(--danger); }
 
-    /* 手機版修正對齊與寬度 */
+    /* 手機版摺疊邏輯 */
     @media (max-width: 768px) {
-      .wrap { padding: 12px; } /* 縮小外距讓卡片能更寬一點點 */
+      .wrap { padding: 12px; }
       .top { flex-direction: column; align-items: flex-start; margin-bottom: 15px; }
       #addBtn { width: 100%; }
       
-      /* 關鍵修正：移除 tablebox 背景，讓內部的 tr 卡片直接與上方對齊 */
       .tablebox { background: transparent; box-shadow: none; overflow: visible; }
       table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
       thead { display: none; }
       
       tr {
         background: white;
-        margin-bottom: 16px; /* 卡片間距 */
-        border-radius: 16px; /* 與上方卡片圓角一致 */
+        margin-bottom: 16px;
+        border-radius: 16px;
         padding: 16px;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); /* 與上方卡片陰影一致 */
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         border: none;
         width: 100%;
+        position: relative;
+        transition: all 0.3s ease;
       }
       
-      td {
+      /* 預設隱藏大部分欄位，只顯示股票名稱與損益概況 */
+      td { display: none; }
+      
+      /* 強制顯示股票名稱 (第一個 td) */
+      td:first-child { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 0;
+        border: none;
+        font-weight: 800;
+        font-size: 18px;
+      }
+      td:first-child::before { content: "持股："; font-size: 13px; color: var(--sub-text); font-weight: 400; }
+      td:first-child input { font-weight: 800; font-size: 18px; color: var(--primary); }
+
+      /* 顯示損益摘要 (假設損益在特定順序，我們用 ID 判斷更好) */
+      /* 這裡透過 tr.expanded 來切換 */
+      tr.expanded td {
         display: flex;
         justify-content: space-between;
         align-items: center;
         padding: 10px 0;
         border-bottom: 1px dashed #f0f0f0;
       }
-      td:last-child { border: none; margin-top: 10px; }
-      
+      tr.expanded td:first-child { border-bottom: 2px solid #f6f7fb; padding-bottom: 10px; margin-bottom: 5px; }
+      tr.expanded td:last-child { border: none; }
+
       td::before {
         content: attr(data-label);
         font-weight: 700;
@@ -119,6 +141,33 @@
       }
       
       input { width: 60%; text-align: right; border: none; padding: 5px; background: transparent; }
+      
+      /* 收摺時的摘要顯示資訊 */
+      .mobile-summary {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #f6f7fb;
+      }
+      tr.expanded .mobile-summary { display: none; }
+      
+      .summary-item { text-align: center; flex: 1; }
+      .summary-label { font-size: 11px; color: var(--sub-text); display: block; }
+      .summary-val { font-size: 14px; font-weight: 700; }
+
+      .toggle-area {
+        text-align: center;
+        margin-top: 10px;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    }
+    
+    @media (min-width: 769px) {
+        .mobile-summary, .toggle-area { display: none !important; }
     }
   </style>
 </head>
@@ -127,7 +176,7 @@
     <div class="top">
       <div>
         <h1>股票交易紀錄</h1>
-        <div class="sub">自動損益計算｜手機/電腦同步適用</div>
+        <div class="sub">自動損益計算｜手機摺疊編輯模式</div>
       </div>
       <button id="addBtn">＋ 新增一筆交易</button>
     </div>
@@ -189,13 +238,13 @@ function render(){
 
   rows.forEach((r, i) => {
     const tr = document.createElement("tr");
+    tr.id = `row-${i}`;
 
     FIELDS.forEach((field, fIdx) => {
       if(fIdx === 8) {
         tr.appendChild(createStaticTd(i, "profit", "損益", "NT$ 0"));
         tr.appendChild(createStaticTd(i, "roi", "報酬率", "0%"));
       }
-
       const td = document.createElement("td");
       td.setAttribute('data-label', field.label);
       const inp = document.createElement("input");
@@ -206,11 +255,13 @@ function render(){
         rows[i][field.key] = e.target.value;
         save();
         calc();
+        updateSummary(i);
       };
       td.appendChild(inp);
       tr.appendChild(td);
     });
 
+    // 管理按鈕
     const tdDel = document.createElement("td");
     tdDel.setAttribute('data-label', "管理");
     const btn = document.createElement("button");
@@ -228,9 +279,31 @@ function render(){
     tdDel.appendChild(btn);
     tr.appendChild(tdDel);
 
+    // 手機版摘要區塊 (收摺時顯示)
+    const summaryDiv = document.createElement("div");
+    summaryDiv.className = "mobile-summary";
+    summaryDiv.innerHTML = `
+        <div class="summary-item"><span class="summary-label">買入價</span><span class="summary-val" id="sum-buy-${i}">0</span></div>
+        <div class="summary-item"><span class="summary-label">損益</span><span class="summary-val" id="sum-profit-${i}">0</span></div>
+        <div class="summary-item"><span class="summary-label">報酬率</span><span class="summary-val" id="sum-roi-${i}">0%</span></div>
+    `;
+    tr.appendChild(summaryDiv);
+
+    // 手機版展開按鈕
+    const toggleDiv = document.createElement("div");
+    toggleDiv.className = "toggle-area";
+    toggleDiv.id = `toggle-${i}`;
+    toggleDiv.textContent = "▼ 點擊展開編輯";
+    toggleDiv.onclick = () => {
+        const isExp = tr.classList.toggle("expanded");
+        toggleDiv.textContent = isExp ? "▲ 點擊收摺" : "▼ 點擊展開編輯";
+    };
+    tr.appendChild(toggleDiv);
+
     tbody.appendChild(tr);
   });
   calc();
+  rows.forEach((_, i) => updateSummary(i));
 }
 
 function createStaticTd(i, type, label, defaultVal){
@@ -244,6 +317,30 @@ function createStaticTd(i, type, label, defaultVal){
   return td;
 }
 
+function updateSummary(i) {
+    const r = rows[i];
+    const buy = n(r.buyPrice), buyShares = n(r.buyShares);
+    const sell = n(r.sellPrice), sellShares = n(r.sellShares);
+    const fee = n(r.fee);
+    const shares = sellShares || buyShares;
+    const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
+    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares)) : 0;
+
+    const sBuy = document.getElementById(`sum-buy-${i}`);
+    const sProf = document.getElementById(`sum-profit-${i}`);
+    const sRoi = document.getElementById(`sum-roi-${i}`);
+    
+    if(sBuy) sBuy.textContent = buy;
+    if(sProf) {
+        sProf.textContent = Math.round(profit).toLocaleString();
+        sProf.className = "summary-val " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : ""));
+    }
+    if(sRoi) {
+        sRoi.textContent = pct(roi);
+        sRoi.className = "summary-val " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : ""));
+    }
+}
+
 function calc(){
   let totalCost=0, totalProfit=0, closed=0, wins=0, returnSum=0;
   rows.forEach((r, i) => {
@@ -253,7 +350,7 @@ function calc(){
     totalCost += buy * buyShares;
     const shares = sellShares || buyShares;
     const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
-    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares)) : 0;
+    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares) ) : 0;
 
     const pEl = document.getElementById(`profit-${i}`);
     const rEl = document.getElementById(`roi-${i}`);
