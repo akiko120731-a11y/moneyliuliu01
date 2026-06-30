@@ -1,385 +1,253 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>我的股票交易紀錄表 - 摺疊優化版</title>
-  <style>
-    :root {
-      --primary: #111827;
-      --bg: #f6f7fb;
-      --card-bg: #ffffff;
-      --text: #1f2937;
-      --sub-text: #6b7280;
-      --success: #059669;
-      --danger: #e11d48;
-      --accent: #3b82f6;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陪你過生日 — 31天極簡集章版</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap');
 
-    body { 
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif; 
-      margin: 0; 
-      background: var(--bg); 
-      color: var(--text); 
-      -webkit-tap-highlight-color: transparent;
-    }
+:root {
+  --primary: #2D5B87;
+  --primary-soft: #E7EEF4;
+  --accent: #D99B38;
+  --success: #75A871;
+  --bg: #F5F4F2;
+  --ink: #1C1C1E;
+  --ink-soft: #8E8E93;
+  --line: rgba(60, 60, 67, 0.1);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --font-zh: 'Noto Sans TC', sans-serif;
+  --font-en: -apple-system, sans-serif;
+}
 
-    .wrap { max-width: 1300px; margin: auto; padding: 16px; box-sizing: border-box; }
-    
-    .top { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      margin-bottom: 20px; 
-      gap: 12px;
-    }
-    
-    h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); }
-    .sub { color: var(--sub-text); font-size: 14px; margin-top: 4px; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: #E8E6E1; font-family: var(--font-zh); color: var(--ink); }
+body { min-height: 100vh; padding: 36px 14px 56px; display: flex; flex-direction: column; align-items: center; }
 
-    .cards { 
-      display: grid; 
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
-      gap: 12px; 
-      margin-bottom: 20px; 
-    }
-    .card { 
-      background: var(--card-bg); 
-      border-radius: 16px; 
-      padding: 16px; 
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
-      box-sizing: border-box;
-    }
-    .label { color: var(--sub-text); font-size: 13px; }
-    .num { font-weight: 800; font-size: 20px; margin-top: 4px; letter-spacing: -0.5px; }
+/* –––––––– Phone frame –––––––– */
+.device {
+  position: relative; width: 100%; max-width: 390px; aspect-ratio: 390/844;
+  background: #000; border-radius: 54px; padding: 14px; box-shadow: 0 40px 80px rgba(0,0,0,0.25);
+}
+.screen-area {
+  position: relative; width: 100%; height: 100%; background: var(--bg);
+  border-radius: 40px; overflow: hidden; background-image: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F5F4F2 60%);
+}
+.screen {
+  position: absolute; inset: 0; opacity: 0; transform: scale(0.98);
+  pointer-events: none; transition: opacity .3s, transform .3s; display: flex; flex-direction: column;
+}
+.screen.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+.screen-scroll { flex: 1; overflow-y: auto; padding: 70px 24px 40px; }
+.screen-scroll::-webkit-scrollbar { display: none; }
 
-    button { 
-      border: 0; border-radius: 12px; padding: 12px 20px; 
-      cursor: pointer; font-weight: 700; 
-      background: var(--primary); color: white; 
-      transition: opacity 0.2s;
-      min-height: 44px;
-    }
-    button.secondary { background: #f3f4f6; color: var(--text); border: 1px solid #e5e7eb; }
-    button.edit-btn { background: var(--accent); margin-top: 10px; width: 100%; }
+/* –––––––– Components –––––––– */
+.top-nav { position: absolute; top: 54px; right: 20px; z-index: 50; display: flex; gap: 12px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: var(--glass-strong); backdrop-filter: blur(12px);
+  color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 0; }
+.stamp-slot {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--glass-strong);
+  border: 1.5px dashed var(--line); display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.stamp-slot.stamped { background: var(--primary-soft); border: 2px solid transparent; }
+.stamp-icon { opacity: 0; transition: all 0.4s; color: var(--primary); }
+.stamp-slot.stamped .stamp-icon { opacity: 1; }
 
-    .tablebox { 
-      overflow-x: auto; 
-      background: var(--card-bg); 
-      border-radius: 16px; 
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
-    }
-    table { border-collapse: collapse; width: 100%; min-width: 1400px; }
-    th { background: #f9fafb; color: var(--sub-text); text-align: left; padding: 14px; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
-    td { border-bottom: 1px solid #f3f4f6; padding: 8px 12px; }
+.overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 150; }
+.overlay.active { opacity: 1; pointer-events: auto; }
+.modal {
+  position: absolute; bottom: 0; left:0; right:0; background: white; padding: 40px 24px 50px;
+  border-radius: 32px 32px 0 0; transform: translateY(100%); transition: transform 0.4s; z-index: 160; text-align: center;
+}
+.overlay.active + .modal { transform: translateY(0); }
+.btn { padding: 18px; width: 100%; border-radius: 999px; background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; }
 
-    input {
-      width: 100%; box-sizing: border-box;
-      border: 1px solid #e5e7eb; border-radius: 8px;
-      padding: 10px; font-size: 16px;
-    }
+/* –––––––– Letter & Photo –––––––– */
+#letter { background: #FDFBF7; padding: 60px 24px 40px; }
+.letter-paper {
+  background: rgba(255,255,255,0.95); border-radius: 24px; padding: 36px 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.03);
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.letter-paper::-webkit-scrollbar { display: none; }
+.letter-photo { width: 100%; border-radius: 20px; margin-bottom: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); display: block; }
+.letter-title-text { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 24px; letter-spacing: 0.05em; }
+.letter-content { font-size: 15px; line-height: 1.85; color: var(--ink); white-space: pre-wrap; font-weight: 400; }
 
-    .profit { font-weight: 800; white-space: nowrap; }
-    .plus { color: var(--success); }
-    .minus { color: var(--danger); }
-
-    /* 手機版摺疊邏輯 */
-    @media (max-width: 768px) {
-      .wrap { padding: 12px; }
-      .top { flex-direction: column; align-items: flex-start; margin-bottom: 15px; }
-      #addBtn { width: 100%; }
-      
-      .tablebox { background: transparent; box-shadow: none; overflow: visible; }
-      table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
-      thead { display: none; }
-      
-      tr {
-        background: white;
-        margin-bottom: 16px;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        border: none;
-        width: 100%;
-        position: relative;
-        transition: all 0.3s ease;
-      }
-      
-      /* 預設隱藏大部分欄位，只顯示股票名稱與損益概況 */
-      td { display: none; }
-      
-      /* 強制顯示股票名稱 (第一個 td) */
-      td:first-child { 
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        padding: 0;
-        border: none;
-        font-weight: 800;
-        font-size: 18px;
-      }
-      td:first-child::before { content: "持股："; font-size: 13px; color: var(--sub-text); font-weight: 400; }
-      td:first-child input { font-weight: 800; font-size: 18px; color: var(--primary); }
-
-      /* 顯示損益摘要 (假設損益在特定順序，我們用 ID 判斷更好) */
-      /* 這裡透過 tr.expanded 來切換 */
-      tr.expanded td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 0;
-        border-bottom: 1px dashed #f0f0f0;
-      }
-      tr.expanded td:first-child { border-bottom: 2px solid #f6f7fb; padding-bottom: 10px; margin-bottom: 5px; }
-      tr.expanded td:last-child { border: none; }
-
-      td::before {
-        content: attr(data-label);
-        font-weight: 700;
-        color: var(--sub-text);
-        font-size: 13px;
-      }
-      
-      input { width: 60%; text-align: right; border: none; padding: 5px; background: transparent; }
-      
-      /* 收摺時的摘要顯示資訊 */
-      .mobile-summary {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid #f6f7fb;
-      }
-      tr.expanded .mobile-summary { display: none; }
-      
-      .summary-item { text-align: center; flex: 1; }
-      .summary-label { font-size: 11px; color: var(--sub-text); display: block; }
-      .summary-val { font-size: 14px; font-weight: 700; }
-
-      .toggle-area {
-        text-align: center;
-        margin-top: 10px;
-        color: var(--accent);
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-    }
-    
-    @media (min-width: 769px) {
-        .mobile-summary, .toggle-area { display: none !important; }
-    }
-  </style>
+/* –––––––– Animation –––––––– */
+.confetti-container { position: absolute; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
+.confetti-heart { position: absolute; width: 32px; height: 32px; animation: dropHeart 1.5s forwards; }
+.confetti-heart::before, .confetti-heart::after {
+  content: ''; position: absolute; left: 16px; top: 0; width: 16px; height: 26px; background: #DF6C7D;
+  border-radius: 16px 16px 0 0; transform: rotate(-45deg); transform-origin: 0 100%;
+}
+.confetti-heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+@keyframes dropHeart { 0% { transform: translateY(650px) scale(0); opacity: 1; } 100% { transform: translateY(-50px) scale(0.8); opacity: 0; } }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1>股票交易紀錄</h1>
-        <div class="sub">自動損益計算｜手機摺疊編輯模式</div>
-      </div>
-      <button id="addBtn">＋ 新增一筆交易</button>
-    </div>
 
-    <div class="cards">
-      <div class="card"><div class="label">投入成本</div><div class="num" id="totalCost">NT$ 0</div></div>
-      <div class="card"><div class="label">已結清</div><div class="num" id="closedCount">0 筆</div></div>
-      <div class="card"><div class="label">總損益</div><div class="num" id="totalProfit">NT$ 0</div></div>
-      <div class="card">
-        <div class="label">勝率 / 平均報酬</div>
-        <div class="num" id="winRate">0%</div>
-        <div style="font-size:12px; margin-top:4px;" id="avgReturn" class="plus">平均 0%</div>
+<div class="device">
+  <div class="screen-area">
+    <audio id="stampSound" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3" preload="auto"></audio>
+
+    <div class="screen active" id="home">
+      <div class="screen-scroll" style="padding-top: 80px;">
+        <h1 style="text-align: center;">陪你過生日</h1>
+        <div class="stamp-grid" id="stampGrid"></div>
       </div>
     </div>
 
-    <div class="tablebox">
-      <table>
-        <thead>
-          <tr>
-            <th>股票名稱</th><th>買入日期</th><th>買入價格</th><th>買入股數</th>
-            <th>賣出日期</th><th>賣出價格</th><th>賣出股數</th>
-            <th>手續費</th><th>損益</th><th>報酬率</th><th>營運狀況</th>
-            <th>建議買價</th><th>買入理由</th><th>賣出理由</th><th>管理</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+    <div class="overlay" id="taskOverlay" onclick="closeTask()"></div>
+    <div class="modal" id="taskModal">
+        <div id="modalDay" style="color:var(--primary); font-weight:700;">DAY 01</div>
+        <h2 id="modalTitle" style="margin: 10px 0;">任務內容</h2>
+        <p id="modalDesc" style="margin-bottom: 30px; color:var(--ink-soft);">內容...</p>
+        <button class="btn" onclick="stampToday()">完成並蓋章</button>
     </div>
+
+    <div class="screen" id="gift">
+      <div style="max-width: 320px; margin: auto; text-align: center;">
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: var(--primary);">恭喜通關！</h2>
+        <p style="font-size: 14px; color: var(--ink-soft); margin-bottom: 40px;">點擊盒子拆開這份心意。</p>
+        <div style="width: 140px; height: 140px; background: #E27D60; border-radius: 20px; margin: 0 auto; cursor: pointer;" onclick="openLetter()">
+             <div style="font-size: 50px; line-height: 140px;">🎁</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="letter">
+      <div class="letter-paper">
+        <img src="DSCF7466.jpg" alt="Our Photo" class="letter-photo">
+        <div class="letter-title-text">親愛的先生：</div>
+        <div class="letter-content" id="letterContent"></div>
+      </div>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
   </div>
+</div>
 
 <script>
-const KEY = "akiko_stock_trades_html";
-let rows = JSON.parse(localStorage.getItem(KEY) || "[]");
-if (rows.length === 0) rows = [{}];
-
-const FIELDS = [
-  { key:"stock",          type:"text",   label:"股票名稱", ph:"例如: 2330 台積電" },
-  { key:"buyDate",        type:"date",   label:"買入日期", ph:"" },
-  { key:"buyPrice",       type:"number", label:"買入價格", ph:"0" },
-  { key:"buyShares",      type:"number", label:"買入股數", ph:"0" },
-  { key:"sellDate",       type:"date",   label:"賣出日期", ph:"" },
-  { key:"sellPrice",      type:"number", label:"賣出價格", ph:"0" },
-  { key:"sellShares",     type:"number", label:"賣出股數", ph:"0" },
-  { key:"fee",            type:"number", label:"手續費",   ph:"0" },
-  { key:"status",         type:"text",   label:"營運狀況", ph:"成長/穩定" },
-  { key:"targetBuyPrice", type:"text",   label:"建議買價", ph:"550-580" },
-  { key:"buyReason",      type:"text",   label:"買入理由", ph:"突破/基本面" },
-  { key:"sellReason",     type:"text",   label:"賣出理由", ph:"停利/停損" },
+// (JS 邏輯保持不變)
+const taskList = [
+  { title: "專屬放鬆所", desc: "幫你按壓緊繃的肩頸，閉上眼休息就好。" },
+  { title: "宵夜特權", desc: "為你準備一份高蛋白但無罪惡感的熱呼呼宵夜。" },
+  { title: "數位斷捨離", desc: "睡前一小時雙方手機開飛航，今晚不看任何數據或文獻。" },
+  { title: "無腦喜劇夜", desc: "在沙發上隨機挑一部搞笑短片，一起笑到肚子痛。" },
+  { title: "伸展小幫手", desc: "今天不當教練，換我幫你做基礎的拉筋放鬆。" },
+  { title: "晚安飲", desc: "幫你裝一杯開水，陪你喝完再睡。" },
+  { title: "專屬理髮廳", desc: "洗完澡後讓你坐著發呆，我來幫你吹乾頭髮。" },
+  { title: "沙發爛泥", desc: "今天暫停營業，什麼都不做，一起癱在沙發上放空。" },
+  { title: "專屬備品", desc: "幫你把明天便當都準備好。" },
+  { title: "盲測小遊戲", desc: "矇眼試吃三種不同的零食，猜錯的要被彈額頭。" },
+  { title: "歌單交換", desc: "互相分享一首最近一直單曲循環的歌，閉上眼一起聽完。" },
+  { title: "沈浸式發呆", desc: "挑家裡一個舒服的角落，靠在一起安靜發呆 15 分鐘。" },
+  { title: "睡前故事", desc: "不聊嚴肅的話題，只分享今天遇到的一件好笑的小事。" },
+  { title: "幫你做一件事", desc: "今晚完全由你決定。" },
+  { title: "傳說任務", desc: "親親我的小寶杯。" },
+  { title: "眼部 SPA", desc: "幫你來個眼部護理，放鬆盯了一整天螢幕的眼睛。" },
+  { title: "回憶相簿", desc: "一起躺在床上，滑手機相簿回顧去年今天的照片。" },
+  { title: "家事豁免權", desc: "今天的家事（洗碗、倒垃圾等）全部由我包辦。" },
+  { title: "幫你做一件事", desc: "今晚完全由你決定。" },
+  { title: "擁抱充電", desc: "什麼都不說，給彼此一個長達 30 秒的深深擁抱。" },
+  { title: "讚美挑戰", desc: "輪流說出對方身上三個讓你喜歡的小細節。" },
+  { title: "客廳電影院", desc: "關上燈，準備好零食，挑一部你一直想看的電影。" },
+  { title: "背部放鬆", desc: "用按摩球幫你放鬆重量訓練後，自己平時按不到的激痛點。" },
+  { title: "未來信箱", desc: "各自寫下一句給半年後對方的話，存進手機記事本裡。" },
+  { title: "有求必應", desc: "獲得一張「無條件答應一個小要求」的兌換券。" },
+  { title: "專屬點歌", desc: "我為你挑一首歌，並告訴你為什麼這首歌讓我想起你。" },
+  { title: "眼部 SPA", desc: "幫你來個眼部護理，放鬆盯了一整天螢幕的眼睛。" },
+  { title: "牽手入睡", desc: "今晚睡覺時，牽著彼此的手直到睡著。" },
+  { title: "隱藏任務", desc: "今天沒有任務。只是想跟你說：謝謝你一直很努力。" },
+  { title: "生日倒數", desc: "在午夜 12 點前，一起點亮一盞小燈，安靜迎接生日。" },
+  { title: "Happy Birthday", desc: "說一聲生日快樂，然後把這 31 天滿滿的集章卡截圖保存。" }
 ];
 
-function n(v){ const x = Number(v); return isFinite(x) ? x : 0; }
-function money(v){ return "NT$ " + Math.round(n(v)).toLocaleString("zh-TW"); }
-function pct(v){ return isFinite(v) ? (v*100).toFixed(2)+"%" : "0%"; }
-function save(){ localStorage.setItem(KEY, JSON.stringify(rows)); }
+const letterBody = `生日快樂♡
 
-function render(){
-  const tbody = document.getElementById("tbody");
-  tbody.innerHTML = "";
+其實我一直都不是很會把心裡的話說出口，所以就偷偷把它寫在這張卡片裡。
 
-  rows.forEach((r, i) => {
-    const tr = document.createElement("tr");
-    tr.id = `row-${i}`;
+謝謝你一直陪著我，陪我經歷好多事情。從一開始到現在，我們一起努力工作、一起完成一件又一件的目標，也一起面對很多沒有想過的挑戰。有時候很累、有時候會有壓力，但只要想到身邊有你，好像很多事情都沒有那麼可怕了。
 
-    FIELDS.forEach((field, fIdx) => {
-      if(fIdx === 8) {
-        tr.appendChild(createStaticTd(i, "profit", "損益", "NT$ 0"));
-        tr.appendChild(createStaticTd(i, "roi", "報酬率", "0%"));
-      }
-      const td = document.createElement("td");
-      td.setAttribute('data-label', field.label);
-      const inp = document.createElement("input");
-      inp.type = field.type;
-      inp.placeholder = field.ph;
-      inp.value = r[field.key] || "";
-      inp.oninput = (e) => {
-        rows[i][field.key] = e.target.value;
-        save();
-        calc();
-        updateSummary(i);
-      };
-      td.appendChild(inp);
-      tr.appendChild(td);
-    });
+謝謝你總是在我需要的時候支持我、相信我，也包容我的固執、我的忙碌，還有那些偶爾的小脾氣。因為有你，我才能放心地往前衝，去做自己喜歡的事情。
 
-    // 管理按鈕
-    const tdDel = document.createElement("td");
-    tdDel.setAttribute('data-label', "管理");
-    const btn = document.createElement("button");
-    btn.className = "secondary";
-    btn.style.width = "100%";
-    btn.textContent = "刪除此筆";
-    btn.onclick = () => {
-      if(confirm("確定要刪除這筆紀錄嗎？")){
-        rows.splice(i, 1);
-        if(rows.length === 0) rows = [{}];
-        save();
-        render();
-      }
-    };
-    tdDel.appendChild(btn);
-    tr.appendChild(tdDel);
+我很喜歡我們現在的生活。雖然每天不是什麼轟轟烈烈的日子，但一起吃飯、一起工作、一起回家、一起規劃未來，這些平凡的小事，就是我最喜歡的幸福。
 
-    // 手機版摘要區塊 (收摺時顯示)
-    const summaryDiv = document.createElement("div");
-    summaryDiv.className = "mobile-summary";
-    summaryDiv.innerHTML = `
-        <div class="summary-item"><span class="summary-label">買入價</span><span class="summary-val" id="sum-buy-${i}">0</span></div>
-        <div class="summary-item"><span class="summary-label">損益</span><span class="summary-val" id="sum-profit-${i}">0</span></div>
-        <div class="summary-item"><span class="summary-label">報酬率</span><span class="summary-val" id="sum-roi-${i}">0%</span></div>
-    `;
-    tr.appendChild(summaryDiv);
+希望新的一歲，你可以比去年更健康、更快樂，也希望那些努力，都能慢慢變成你想要的樣子。
 
-    // 手機版展開按鈕
-    const toggleDiv = document.createElement("div");
-    toggleDiv.className = "toggle-area";
-    toggleDiv.id = `toggle-${i}`;
-    toggleDiv.textContent = "▼ 點擊展開編輯";
-    toggleDiv.onclick = () => {
-        const isExp = tr.classList.toggle("expanded");
-        toggleDiv.textContent = isExp ? "▲ 點擊收摺" : "▼ 點擊展開編輯";
-    };
-    tr.appendChild(toggleDiv);
+未來還有很多很多生日，我想都陪你一起過；還有很多地方想跟你一起去，很多夢想想跟你一起完成。
 
-    tbody.appendChild(tr);
-  });
-  calc();
-  rows.forEach((_, i) => updateSummary(i));
+謝謝你一直是我的依靠。
+
+生日快樂。
+
+我愛你。♡`;
+
+document.getElementById('letterContent').textContent = letterBody;
+
+let progress = parseInt(localStorage.getItem('bday_progress')) || 0;
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
-function createStaticTd(i, type, label, defaultVal){
-  const td = document.createElement("td");
-  td.setAttribute('data-label', label);
-  const span = document.createElement("span");
-  span.id = `${type}-${i}`;
-  span.className = "profit";
-  span.textContent = defaultVal;
-  td.appendChild(span);
-  return td;
+function renderGrid() {
+  const grid = document.getElementById('stampGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 31; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'stamp-slot' + (i <= progress ? ' stamped' : '');
+    slot.innerHTML = `<div class="stamp-icon">✅</div>`;
+    if (i === progress + 1) slot.onclick = () => openTask(i);
+    grid.appendChild(slot);
+  }
 }
 
-function updateSummary(i) {
-    const r = rows[i];
-    const buy = n(r.buyPrice), buyShares = n(r.buyShares);
-    const sell = n(r.sellPrice), sellShares = n(r.sellShares);
-    const fee = n(r.fee);
-    const shares = sellShares || buyShares;
-    const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
-    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares)) : 0;
-
-    const sBuy = document.getElementById(`sum-buy-${i}`);
-    const sProf = document.getElementById(`sum-profit-${i}`);
-    const sRoi = document.getElementById(`sum-roi-${i}`);
-    
-    if(sBuy) sBuy.textContent = buy;
-    if(sProf) {
-        sProf.textContent = Math.round(profit).toLocaleString();
-        sProf.className = "summary-val " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : ""));
-    }
-    if(sRoi) {
-        sRoi.textContent = pct(roi);
-        sRoi.className = "summary-val " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : ""));
-    }
+function openTask(day) {
+  if (day === 31) { go('gift'); return; }
+  const task = taskList[day - 1];
+  document.getElementById('modalDay').textContent = `DAY ${day < 10 ? '0'+day : day}`;
+  document.getElementById('modalTitle').textContent = task.title;
+  document.getElementById('modalDesc').textContent = task.desc;
+  document.getElementById('taskOverlay').classList.add('active');
 }
 
-function calc(){
-  let totalCost=0, totalProfit=0, closed=0, wins=0, returnSum=0;
-  rows.forEach((r, i) => {
-    const buy = n(r.buyPrice), buyShares = n(r.buyShares);
-    const sell = n(r.sellPrice), sellShares = n(r.sellShares);
-    const fee = n(r.fee);
-    totalCost += buy * buyShares;
-    const shares = sellShares || buyShares;
-    const profit = (sell && buy) ? (sell - buy) * shares - fee : 0;
-    const roi = (buy && sell && shares && (buy * shares !== 0)) ? (profit / (buy * shares) ) : 0;
+function closeTask() { document.getElementById('taskOverlay').classList.remove('active'); }
 
-    const pEl = document.getElementById(`profit-${i}`);
-    const rEl = document.getElementById(`roi-${i}`);
-    if(pEl){ pEl.textContent = money(profit); pEl.className = "profit " + (profit > 0 ? "plus" : (profit < 0 ? "minus" : "")); }
-    if(rEl){ rEl.textContent = pct(roi); rEl.className = "profit " + (roi > 0 ? "plus" : (roi < 0 ? "minus" : "")); }
-
-    if(sell && buy && shares){
-      closed++; totalProfit += profit; returnSum += roi;
-      if(profit > 0) wins++;
-    }
-  });
-
-  document.getElementById("totalCost").textContent = money(totalCost);
-  document.getElementById("closedCount").textContent = closed + " 筆";
-  const tp = document.getElementById("totalProfit");
-  tp.textContent = money(totalProfit);
-  tp.className = "num " + (totalProfit >= 0 ? "plus" : (totalProfit < 0 ? "minus" : ""));
-  document.getElementById("winRate").textContent = closed ? pct(wins/closed) : "0%";
-  document.getElementById("avgReturn").textContent = "平均 " + (closed ? pct(returnSum/closed) : "0%");
+function triggerHeartAnimation() {
+  const container = document.getElementById('confettiContainer');
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'confetti-heart';
+    heart.style.left = Math.random() * 100 + '%';
+    container.appendChild(heart);
+  }
+  setTimeout(() => container.innerHTML = '', 2000);
 }
 
-window.onload = () => {
-  document.getElementById("addBtn").onclick = () => {
-    rows.unshift({});
-    save();
-    render();
-  };
-  render();
-};
+function stampToday() {
+  document.getElementById('stampSound').play();
+  triggerHeartAnimation();
+  closeTask();
+  setTimeout(() => {
+    progress++;
+    localStorage.setItem('bday_progress', progress);
+    renderGrid();
+  }, 500);
+}
+
+function openLetter() { go('letter'); }
+
+renderGrid();
 </script>
 </body>
 </html>
