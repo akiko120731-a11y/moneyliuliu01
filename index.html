@@ -16,9 +16,10 @@
   --ink: #1C1C1E;
   --ink-soft: #8E8E93;
   --line: rgba(60, 60, 67, 0.1);
+  --glass: rgba(255, 255, 255, 0.75);
   --glass-strong: rgba(255, 255, 255, 0.9);
-  --font-zh: 'Noto Sans TC', sans-serif;
-  --font-en: -apple-system, sans-serif;
+  --font-zh: 'Noto Sans TC', 'PingFang TC', sans-serif;
+  --font-en: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -27,49 +28,201 @@ body { min-height: 100vh; padding: 36px 14px 56px; display: flex; flex-direction
 
 /* –––––––– Phone frame –––––––– */
 .device {
-  position: relative; width: 100%; max-width: 390px; aspect-ratio: 390/844;
-  background: #000; border-radius: 54px; padding: 14px; box-shadow: 0 40px 80px rgba(0,0,0,0.25);
+  position: relative;
+  width: 100%; max-width: 390px;
+  aspect-ratio: 390/844;
+  background: #000;
+  border-radius: 54px;
+  padding: 14px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.25), 0 2px 0 rgba(255,255,255,0.3) inset;
 }
 .screen-area {
-  position: relative; width: 100%; height: 100%; background: var(--bg);
-  border-radius: 40px; overflow: hidden; background-image: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F5F4F2 60%);
+  position: relative;
+  width: 100%; height: 100%;
+  background: var(--bg);
+  border-radius: 40px;
+  overflow: hidden;
+  background-image: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F5F4F2 60%);
 }
+.island {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  width: 96px; height: 26px; background: #000; border-radius: 16px; z-index: 100;
+}
+.statusbar {
+  position: absolute; top: 0; left: 0; right: 0; height: 46px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 26px 8px; font-size: 13px; font-weight: 600; color: var(--ink);
+  z-index: 90; font-family: var(--font-en); letter-spacing: -0.2px;
+}
+.statusbar .icons { display: flex; gap: 4px; align-items: center; font-size: 10px;}
+
+/* –––––––– Screens –––––––– */
 .screen {
-  position: absolute; inset: 0; opacity: 0; transform: scale(0.98);
-  pointer-events: none; transition: opacity .3s, transform .3s; display: flex; flex-direction: column;
+  position: absolute; inset: 0;
+  opacity: 0; transform: scale(0.98);
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+  display: flex; flex-direction: column;
 }
 .screen.active { opacity: 1; transform: scale(1); pointer-events: auto; }
-.screen-scroll { flex: 1; overflow-y: auto; padding: 70px 24px 40px; }
+.screen-scroll {
+  flex: 1; overflow-y: auto; padding: 70px 24px 40px;
+  -webkit-overflow-scrolling: touch;
+}
 .screen-scroll::-webkit-scrollbar { display: none; }
 
-/* –––––––– Components –––––––– */
-.top-nav { position: absolute; top: 54px; right: 20px; z-index: 50; display: flex; gap: 12px; }
+/* –––––––– Top Nav –––––––– */
+.top-nav {
+  position: absolute; top: 54px; right: 20px; z-index: 50;
+  display: flex; gap: 12px;
+}
 .icon-btn {
   width: 36px; height: 36px; border-radius: 50%; border: none;
   background: var(--glass-strong); backdrop-filter: blur(12px);
   color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: transform 0.2s;
 }
-.stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 0; }
-.stamp-slot {
-  width: 64px; height: 64px; border-radius: 50%; background: var(--glass-strong);
-  border: 1.5px dashed var(--line); display: flex; align-items: center; justify-content: center;
-  position: relative;
-}
-.stamp-slot.stamped { background: var(--primary-soft); border: 2px solid transparent; }
-.stamp-icon { opacity: 0; transition: all 0.4s; color: var(--primary); }
-.stamp-slot.stamped .stamp-icon { opacity: 1; }
+.icon-btn:active { transform: scale(0.9); }
+.icon-btn svg { width: 18px; height: 18px; stroke-width: 1.5; }
 
-.overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 150; }
+/* –––––––– Stamp Board –––––––– */
+.header-title { text-align: center; margin-bottom: 30px; margin-top: 10px;}
+.header-title h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.05em; }
+.header-title p { font-size: 13px; color: var(--ink-soft); margin-top: 4px; font-family: var(--font-en); font-weight: 500;}
+
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 12px;
+  justify-items: center;
+  padding-bottom: 20px;
+}
+
+.stamp-slot {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  border: 1.5px dashed var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; font-family: var(--font-en); color: var(--ink-soft);
+  position: relative; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stamp-slot.locked { opacity: 0.5; background: rgba(255,255,255,0.4); cursor: not-allowed; }
+
+.stamp-slot.today {
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(45,91,135,0.15);
+  cursor: pointer;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(45,91,135,0.2); }
+  70% { box-shadow: 0 0 0 12px rgba(45,91,135,0); }
+  100% { box-shadow: 0 0 0 0 rgba(45,91,135,0); }
+}
+
+.stamp-slot.stamped {
+  border: 2px solid transparent;
+  background: var(--primary-soft);
+  color: transparent;
+}
+.stamp-icon {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary); opacity: 0; transform: scale(2) rotate(-15deg);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.stamp-slot.stamped .stamp-icon {
+  opacity: 1; transform: scale(1) rotate(-8deg);
+}
+.stamp-icon svg { width: 34px; height: 34px; stroke-width: 2; }
+
+.stamp-slot:last-child {
+  grid-column: span 4; width: 100%; height: 70px; border-radius: 20px;
+  gap: 12px;
+}
+.stamp-slot:last-child::before { content: 'FINAL DAY'; font-size: 14px; }
+
+/* –––––––– Overlay & Modal –––––––– */
+.overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+  z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
 .overlay.active { opacity: 1; pointer-events: auto; }
 .modal {
-  position: absolute; bottom: 0; left:0; right:0; background: white; padding: 40px 24px 50px;
-  border-radius: 32px 32px 0 0; transform: translateY(100%); transition: transform 0.4s; z-index: 160; text-align: center;
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: #fff; border-radius: 32px 32px 0 0; padding: 40px 24px 50px;
+  transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 160; display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
 }
 .overlay.active + .modal { transform: translateY(0); }
-.btn { padding: 18px; width: 100%; border-radius: 999px; background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; }
 
-/* –––––––– Letter & Photo –––––––– */
+.modal-icon {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--primary-soft);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+  color: var(--primary);
+}
+.modal-icon svg { width: 36px; height: 36px; stroke-width: 1.5; }
+.modal-title-day { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px; font-family: var(--font-en); letter-spacing: 0.05em;}
+.modal-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; text-align: center; line-height: 1.4;}
+.modal-desc { font-size: 15px; color: var(--ink-soft); text-align: center; line-height: 1.6; margin-bottom: 32px; padding: 0 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--font-zh); font-weight: 600; font-size: 16px;
+  border: none; border-radius: 999px; cursor: pointer;
+  padding: 18px 28px; width: 100%;
+  background: var(--primary); color: #fff;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.btn:active { transform: scale(0.96); opacity: .9; }
+.btn.ghost { background: var(--glass-strong); color: var(--ink); border: 1px solid var(--line); font-size: 14px;}
+
+/* –––––––– Settings Screen –––––––– */
+.list-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; background: #fff; border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 12px;
+}
+.list-row .left { font-size: 15px; font-weight: 600; }
+.toggle {
+  width: 46px; height: 28px; border-radius: 999px; background: var(--success);
+  position: relative; cursor: pointer; transition: background 0.2s;
+}
+.toggle .dot {
+  position: absolute; top: 3px; left: 21px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: left 0.2s;
+}
+.toggle.off { background: var(--line); }
+.toggle.off .dot { left: 3px; }
+
+/* –––––––– Gift Screen –––––––– */
+#gift { background: #FAF3E0; justify-content: center; align-items: center; text-align: center; padding: 30px; }
+.gift-box {
+  width: 140px; height: 140px; background: #E27D60; border-radius: 20px;
+  margin: 0 auto 32px; position: relative; cursor: pointer;
+  box-shadow: 0 20px 40px rgba(226,125,96,0.3);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s;
+}
+.gift-box:active { transform: scale(0.95); }
+.gift-ribbon-v { position: absolute; width: 28px; height: 100%; background: #E8A87C; }
+.gift-ribbon-h { position: absolute; width: 100%; height: 28px; background: #E8A87C; }
+.gift-bow {
+  position: absolute; top: -36px; left: 50%; transform: translateX(-50%);
+  width: 80px; height: 40px; 
+}
+.gift-bow::before, .gift-bow::after {
+  content: ''; position: absolute; width: 36px; height: 36px; background: #E8A87C; border-radius: 50% 50% 10% 50%;
+}
+.gift-bow::before { left: 4px; transform: rotate(-20deg); }
+.gift-bow::after { right: 4px; transform: scaleX(-1) rotate(-20deg); }
+
+/* –––––––– Letter Screen –––––––– */
 #letter { background: #FDFBF7; padding: 60px 24px 40px; }
 .letter-paper {
   background: rgba(255,255,255,0.95); border-radius: 24px; padding: 36px 28px;
@@ -77,66 +230,126 @@ body { min-height: 100vh; padding: 36px 14px 56px; display: flex; flex-direction
   height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 .letter-paper::-webkit-scrollbar { display: none; }
-.letter-photo { width: 100%; border-radius: 20px; margin-bottom: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); display: block; }
 .letter-title-text { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 24px; letter-spacing: 0.05em; }
 .letter-content { font-size: 15px; line-height: 1.85; color: var(--ink); white-space: pre-wrap; font-weight: 400; }
 
-/* –––––––– Animation –––––––– */
+.toast {
+  position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(0, 0, 0, 0.85); color: #fff; font-size: 13px; font-weight: 500;
+  padding: 12px 24px; border-radius: 999px; backdrop-filter: blur(10px);
+  opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 200; white-space: nowrap; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 .confetti-container { position: absolute; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
-.confetti-heart { position: absolute; width: 32px; height: 32px; animation: dropHeart 1.5s forwards; }
+.confetti-heart {
+  position: absolute; width: 32px; height: 32px;
+  animation: dropHeart 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
 .confetti-heart::before, .confetti-heart::after {
-  content: ''; position: absolute; left: 16px; top: 0; width: 16px; height: 26px; background: #DF6C7D;
-  border-radius: 16px 16px 0 0; transform: rotate(-45deg); transform-origin: 0 100%;
+  content: ''; position: absolute; left: 16px; top: 0;
+  width: 16px; height: 26px; background: #DF6C7D;
+  border-radius: 16px 16px 0 0; transform: rotate(-45deg);
+  transform-origin: 0 100%;
 }
 .confetti-heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
-@keyframes dropHeart { 0% { transform: translateY(650px) scale(0); opacity: 1; } 100% { transform: translateY(-50px) scale(0.8); opacity: 0; } }
+
+@keyframes dropHeart {
+  0% { transform: translate(var(--start-x), var(--start-y)) scale(0) rotate(0deg); opacity: 1; }
+  20% { transform: translate(var(--start-x), var(--start-y)) scale(1.4) rotate(15deg); }
+  100% { transform: translate(var(--end-x), 850px) scale(0.8) rotate(360deg); opacity: 0; }
+}
 </style>
 </head>
 <body>
 
 <div class="device">
-  <div class="screen-area">
-    <audio id="stampSound" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3" preload="auto"></audio>
+  <div class="island"></div>
+  <div class="screen-area" id="screenArea">
 
     <div class="screen active" id="home">
-      <div class="screen-scroll" style="padding-top: 80px;">
-        <h1 style="text-align: center;">陪你過生日</h1>
+      <div class="statusbar"><span>9:41</span><span class="icons">􀒡 􀒤 􀙁</span></div>
+      <div class="top-nav">
+        <button class="icon-btn" onclick="go('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="screen-scroll">
+        <div class="header-title">
+          <h1>陪你過生日</h1>
+          <p id="progressText">00 / 31 DAYS COMPLETED</p>
+        </div>
         <div class="stamp-grid" id="stampGrid"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="settings">
+      <div class="statusbar"><span>9:41</span><span class="icons">􀒡 􀒤 􀙁</span></div>
+      <div class="top-nav" style="left: 20px; right: auto;">
+        <button class="icon-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="screen-scroll" style="padding-top: 110px;">
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 24px;">設定</h1>
+        <div class="list-row">
+          <div class="left">每日任務提醒</div>
+          <div class="toggle" onclick="this.classList.toggle('off')"><div class="dot"></div></div>
+        </div>
+        <button class="btn ghost" style="margin-top: 16px; color: #DF6C7D; border-color: #DF6C7D;" onclick="resetProgress()">
+          🔄 重新開始 (清除測試進度)
+        </button>
       </div>
     </div>
 
     <div class="overlay" id="taskOverlay" onclick="closeTask()"></div>
     <div class="modal" id="taskModal">
-        <div id="modalDay" style="color:var(--primary); font-weight:700;">DAY 01</div>
-        <h2 id="modalTitle" style="margin: 10px 0;">任務內容</h2>
-        <p id="modalDesc" style="margin-bottom: 30px; color:var(--ink-soft);">內容...</p>
-        <button class="btn" onclick="stampToday()">完成並蓋章</button>
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div class="modal-title-day" id="modalDay">DAY 01</div>
+      <div class="modal-title" id="modalTitle">載入中...</div>
+      <div class="modal-desc" id="modalDesc">任務內容載入中...</div>
+      <button class="btn" onclick="stampToday()">完成並蓋章</button>
     </div>
 
     <div class="screen" id="gift">
-      <div style="max-width: 320px; margin: auto; text-align: center;">
+      <div class="top-nav" style="left: 20px; right: auto; top: 54px;">
+        <button class="icon-btn" onclick="go('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div style="max-width: 320px; margin: auto;">
         <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: var(--primary);">恭喜通關！</h2>
-        <p style="font-size: 14px; color: var(--ink-soft); margin-bottom: 40px;">點擊盒子拆開這份心意。</p>
-        <div style="width: 140px; height: 140px; background: #E27D60; border-radius: 20px; margin: 0 auto; cursor: pointer;" onclick="openLetter()">
-             <div style="font-size: 50px; line-height: 140px;">🎁</div>
+        <p style="font-size: 14px; color: var(--ink-soft); line-height: 1.6; margin-bottom: 40px;">這 31 天辛苦你了，這是一份專屬於你的破關禮物，點擊盒子拆開吧！</p>
+        <div class="gift-box" onclick="openLetter()">
+          <div class="gift-bow"></div>
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-ribbon-h"></div>
         </div>
       </div>
     </div>
 
     <div class="screen" id="letter">
+      <div class="top-nav" style="left: 20px; right: auto; top: 54px; z-index: 100;">
+        <button class="icon-btn" style="background: rgba(255,255,255,0.9);" onclick="go('gift')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
       <div class="letter-paper">
-        <img src="DSCF7466.jpg" alt="Our Photo" class="letter-photo">
         <div class="letter-title-text">親愛的先生：</div>
         <div class="letter-content" id="letterContent"></div>
       </div>
     </div>
 
     <div class="confetti-container" id="confettiContainer"></div>
+    <div class="toast" id="toast"></div>
+
   </div>
 </div>
 
 <script>
-// (JS 邏輯保持不變)
 const taskList = [
   { title: "專屬放鬆所", desc: "幫你按壓緊繃的肩頸，閉上眼休息就好。" },
   { title: "宵夜特權", desc: "為你準備一份高蛋白但無罪惡感的熱呼呼宵夜。" },
@@ -193,29 +406,92 @@ const letterBody = `生日快樂♡
 
 document.getElementById('letterContent').textContent = letterBody;
 
+const totalDays = 31;
 let progress = parseInt(localStorage.getItem('bday_progress')) || 0;
+let lastStampDate = localStorage.getItem('bday_last_date') || '';
+
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function triggerHeartAnimation() {
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = ''; 
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'confetti-heart';
+    const startX = 150 + Math.random() * 80;
+    const startY = 650;
+    const endX = startX + (Math.random() * 200 - 100);
+    heart.style.setProperty('--start-x', `${startX}px`);
+    heart.style.setProperty('--start-y', `${startY}px`);
+    heart.style.setProperty('--end-x', `${endX}px`);
+    const size = 20 + Math.random() * 24;
+    heart.style.width = `${size}px`;
+    heart.style.height = `${size}px`;
+    heart.style.animationDelay = `${Math.random() * 0.3}s`;
+    container.appendChild(heart);
+  }
+  setTimeout(() => container.innerHTML = '', 1800);
+}
+
+function renderGrid() {
+  const grid = document.getElementById('stampGrid');
+  grid.innerHTML = ''; 
+  const displayNum = progress < 10 ? '0' + progress : progress;
+  document.getElementById('progressText').textContent = `${displayNum} / 31 DAYS COMPLETED`;
+  const todayStr = getTodayStr();
+
+  for (let i = 1; i <= totalDays; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'stamp-slot';
+    const numText = document.createTextNode(i < 10 ? '0'+i : i);
+    if(i !== 31) slot.appendChild(numText);
+
+    const stampIcon = document.createElement('div');
+    stampIcon.className = 'stamp-icon';
+    stampIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+    slot.appendChild(stampIcon);
+
+    if (i <= progress) {
+      slot.classList.add('stamped');
+      slot.onclick = () => showToast('這天已經完成囉！');
+    } else if (i === progress + 1) {
+      if (lastStampDate === todayStr) {
+        slot.classList.add('locked');
+        slot.onclick = () => showToast('今天已經解鎖過囉，明天再來吧！');
+      } else {
+        slot.classList.add('today');
+        slot.onclick = () => openTask(i);
+      }
+    } else {
+      slot.classList.add('locked');
+      slot.onclick = () => showToast('還沒到這一天喔！');
+    }
+    grid.appendChild(slot);
+  }
+}
+
+renderGrid();
 
 function go(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 
-function renderGrid() {
-  const grid = document.getElementById('stampGrid');
-  grid.innerHTML = '';
-  for (let i = 1; i <= 31; i++) {
-    const slot = document.createElement('div');
-    slot.className = 'stamp-slot' + (i <= progress ? ' stamped' : '');
-    slot.innerHTML = `<div class="stamp-icon">✅</div>`;
-    if (i === progress + 1) slot.onclick = () => openTask(i);
-    grid.appendChild(slot);
-  }
-}
-
 function openTask(day) {
   if (day === 31) { go('gift'); return; }
-  const task = taskList[day - 1];
-  document.getElementById('modalDay').textContent = `DAY ${day < 10 ? '0'+day : day}`;
+  const task = taskList[day - 1]; 
+  const displayDay = day < 10 ? '0' + day : day;
+  document.getElementById('modalDay').textContent = `DAY ${displayDay}`;
   document.getElementById('modalTitle').textContent = task.title;
   document.getElementById('modalDesc').textContent = task.desc;
   document.getElementById('taskOverlay').classList.add('active');
@@ -223,31 +499,41 @@ function openTask(day) {
 
 function closeTask() { document.getElementById('taskOverlay').classList.remove('active'); }
 
-function triggerHeartAnimation() {
-  const container = document.getElementById('confettiContainer');
-  for (let i = 0; i < 15; i++) {
-    const heart = document.createElement('div');
-    heart.className = 'confetti-heart';
-    heart.style.left = Math.random() * 100 + '%';
-    container.appendChild(heart);
-  }
-  setTimeout(() => container.innerHTML = '', 2000);
-}
-
 function stampToday() {
-  document.getElementById('stampSound').play();
-  triggerHeartAnimation();
   closeTask();
   setTimeout(() => {
-    progress++;
-    localStorage.setItem('bday_progress', progress);
-    renderGrid();
-  }, 500);
+    triggerHeartAnimation();
+    setTimeout(() => {
+      progress++;
+      lastStampDate = getTodayStr();
+      localStorage.setItem('bday_progress', progress);
+      localStorage.setItem('bday_last_date', getTodayStr());
+      renderGrid();
+      showToast('已完成今日蓋章！');
+      if (progress === 31) setTimeout(() => go('gift'), 1000);
+    }, 800);
+  }, 350);
 }
 
-function openLetter() { go('letter'); }
+function openLetter() {
+  if (progress < 31) {
+    progress = 31;
+    localStorage.setItem('bday_progress', 31);
+    renderGrid();
+  }
+  go('letter');
+}
 
-renderGrid();
+function resetProgress() {
+  localStorage.removeItem('bday_progress');
+  localStorage.removeItem('bday_last_date');
+  progress = 0;
+  lastStampDate = '';
+  renderGrid();
+  showToast('進度已重置！');
+  go('home');
+}
 </script>
+
 </body>
 </html>
